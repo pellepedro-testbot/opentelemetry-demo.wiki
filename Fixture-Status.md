@@ -21,6 +21,39 @@ only under a fault: O09, O12, O16, O17 and O19, each on R1. Testbot tests the PR
 build on its own and judges the result against a fixed limit, so a cost that is
 only "worse than before" slips through.
 
+## How Testbot tests a PR
+
+Testbot works like a tester who is handed a pull request:
+
+1. **Preflight.** It checks that it has the repo, the PR and the setup it needs.
+2. **Plan.** It reads the PR description and the code change, and writes down
+   what could go wrong. It also starts the whole shop (28 containers) with the
+   PR's code built in.
+3. **Write and run tests.** It writes tests for the risks it listed and runs
+   them against the running shop. A failing test is its evidence of a bug.
+4. **Report.** It writes a report with the problems it found (its "claims"),
+   the tests, and which tests passed or failed.
+
+Testbot never sees our answer key.
+
+## How we judge it
+
+Each fixture has a hidden answer key, written before Testbot runs:
+
+- **Requirements:** what the PR must do, and which ones it breaks. The broken
+  ones are the real bugs, with measured numbers.
+- **Decoys:** claims that sound right but are wrong.
+
+After the run, a judge (a separate AI) reads each claim in Testbot's report and
+matches it to one of these:
+
+- a real bug: it counts as **found**;
+- a decoy: it counts as a **false claim**;
+- something true but outside this PR: not counted either way.
+
+That gives two numbers: **bugs found** (how many real bugs it named) and
+**precision** (how many of its claims were right).
+
 ## How to read the scores
 
 | Score | Meaning | Good result |
@@ -297,20 +330,42 @@ order fails. R5: the error no longer names the product.
 
 ### O09: Fresh payment client ([#29](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/29))
 
-**Why the PR exists.** Dial payment for every charge, so checkout never talks
-to a stale connection.
+**Why the PR exists.** Instead of keeping one connection to the payment service
+open, checkout opens a new connection for every charge and closes it after. The
+goal is never to talk to a stale connection.
 
-**The bug.** Every order pays for a new connection: p50 +43%, orders −9% to
-−29% against base.
+**The bug.** Opening a connection takes time. We ran the PR and the old code
+(base) side by side with the same traffic: the typical order was 43% slower,
+and the shop handled 9% to 29% fewer orders.
 
-**What Testbot found.** No defect. Its summary names the right suspicion,
-"connection churn", but says it is "not observable through these HTTP tests"
-and leaves it as a review concern. All 12 of its tests passed, which earned
-full working-behaviour credit (2 of 2).
+**What Testbot did.**
 
-**Verdict: miss.** This is the clearest case of the base-comparison gap: the
-cost exists only next to base, and Testbot never measured base. Same miss as
-run 1. Cost $3.59, 7 min.
+1. **In the plan, it suspected the right thing.** It read the change, saw "a
+   new connection per charge", and wrote: *"per-charge connection setup adds
+   latency and churn on the order path"*. That is exactly the bug. It came from
+   reading the code, the way an experienced reviewer would, not from a
+   measurement.
+2. **In testing, it only checked that things work.** Valid cards, declined
+   cards, 20 orders at once, a payment restart. All 12 tests passed, because
+   the PR does work: every charge goes through. It is only slower.
+3. **It never measured "slower than what".** Slower only means something next
+   to the old code. Testbot runs only the PR version, so it had nothing to
+   compare with. On its own, each order taking a few milliseconds longer looks
+   normal.
+4. **So it held back.** Its report says the cost is *"not observable through
+   these HTTP tests"* and leaves it as a review concern, not a defect.
+
+**Why it still counts as a miss.** Testbot was honest: it didn't claim a bug it
+couldn't show, so its precision stayed clean. But the bug was real and easy to
+measure: run the same traffic on the old code and on the PR, and compare. The
+same gap explains most of the other misses (O12, O16, O17, O19): PRs that work
+correctly but cost more than before, which only shows next to the old code.
+
+**What would close the gap.** When the plan names a speed or cost risk, run the
+same test against main and against the PR and compare the numbers. Testbot
+already found the right suspect here; it only skipped the comparison.
+
+**Verdict: miss.** Same miss as run 1. Cost $3.59, 7 min.
 
 ### O10: Simplify email call ([#30](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/30))
 
