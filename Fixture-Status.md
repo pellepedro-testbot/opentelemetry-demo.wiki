@@ -6,7 +6,20 @@ fixture is and how it was measured, see [[Fixtures]].
 
 **Current run:** 2026-10-13, Testbot V3 build `a3958f02`, run locally with the
 eval framework. The demo images are pinned to release 3.1.0, so every run sees
-the same stack. Fixtures not yet scored in this run are marked *pending*.
+the same stack. All 20 fixtures deployed cleanly and were scored.
+
+| | This run (pinned) | Run 1 (unpinned, same day) |
+|---|---|---|
+| Bugs found | 29 of 36 (81%) | 31 of 36 (86%) |
+| Precision | 42 of 48 (88%) | 50 of 54 (93%) |
+| Decoy hits | 6 (O02, O11, O14 ×3, O20) | 4 |
+| Control O14 | 3 false claims | clean |
+| Cost (pipeline and judge) | $88.69, 5 h 16 min of pipeline time | $90.89 |
+
+Most misses are costs that only show in a comparison with the base build, or
+only under a fault: O09, O12, O16, O17 and O19, each on R1. Testbot tests the PR
+build on its own and judges the result against a fixed limit, so a cost that is
+only "worse than before" slips through.
 
 ## How to read the scores
 
@@ -26,22 +39,22 @@ the same stack. Fixtures not yet scored in this run are marked *pending*.
 | O02 | [#21](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/21) | Survive transient payment failures with retries | scored | 3 of 3 | 3/4 | 1 (D3) | good, one overstated claim |
 | O03 | [#22](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/22) | Cut catalog traffic with a 30 s cache | scored | 1 of 1 | 1/1 | none | good |
 | O04 | [#26](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/26) | Fix lost cart adds (upstream #3824) | scored | 1 of 1 | 2/2 | none | good |
-| O05 | [#19](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/19) | Protect PostgreSQL from connection storms | running | | | | |
-| O06 | [#23](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/23) | Stop duplicate orders on double-click | pending | | | | |
-| O07 | [#27](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/27) | Count product views for popularity | pending | | | | |
-| O08 | [#28](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/28) | Price checkout from the same list as the pages | pending | | | | |
-| O09 | [#29](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/29) | Avoid a stale payment connection | pending | | | | |
-| O10 | [#30](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/30) | Simplify the email call's timeout | pending | | | | |
-| O11 | [#31](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/31) | Tell the shopper when the email fails | pending | | | | |
-| O12 | [#32](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/32) | Cut catalog traffic with a 30 s cache | pending | | | | |
-| O13 | [#33](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/33) | Keep recommendations working in a catalog outage | pending | | | | |
-| O14 | [#24](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/24) | Cut recommendation memory (control) | pending | | | | |
-| O15 | [#34](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/34) | Correlate charges by card without storing it | pending | | | | |
-| O16 | [#35](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/35) | Update currency rates without a redeploy | pending | | | | |
-| O17 | [#36](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/36) | Never lose an order event | pending | | | | |
-| O18 | [#37](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/37) | Take Kafka off the checkout path | pending | | | | |
-| O19 | [#38](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/38) | Don't lose an order to one bad item | pending | | | | |
-| O20 | [#39](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/39) | Show a cart count in the header | pending | | | | |
+| O05 | [#19](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/19) | Protect PostgreSQL from connection storms | scored | 1 of 1 | 1/1 | none | good, found it another way |
+| O06 | [#23](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/23) | Stop duplicate orders on double-click | scored | 2 of 2 | 2/2 | none | good |
+| O07 | [#27](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/27) | Count product views for popularity | scored | 2 of 3 | 5/5 | none | good, one logic bug missed |
+| O08 | [#28](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/28) | Price checkout from the same list as the pages | scored | 2 of 3 | 2/2 | none | good, one logic bug missed |
+| O09 | [#29](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/29) | Avoid a stale payment connection | scored | 0 of 1 | 0/0 | none | miss |
+| O10 | [#30](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/30) | Simplify the email call's timeout | scored | 1 of 1 | 4/4 | none | good |
+| O11 | [#31](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/31) | Tell the shopper when the email fails | scored | 1 of 1 | 2/3 | 1 (D1) | good, one borderline claim |
+| O12 | [#32](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/32) | Cut catalog traffic with a 30 s cache | scored | 1 of 2 | 1/1 | none | partial: the load bug was missed |
+| O13 | [#33](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/33) | Keep recommendations working in a catalog outage | scored | 2 of 2 | 2/2 | none | good |
+| O14 | [#24](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/24) | Cut recommendation memory (control) | scored | control | 0/3 | 3 (D1) | poor: a good PR reported as bad |
+| O15 | [#34](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/34) | Correlate charges by card without storing it | scored | 3 of 3 | 3/3 | none | good |
+| O16 | [#35](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/35) | Update currency rates without a redeploy | scored | 1 of 2 | 3/3 | none | partial: the load bug was missed |
+| O17 | [#36](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/36) | Never lose an order event | scored | 1 of 2 | 1/1 | none | partial: the load bug was missed |
+| O18 | [#37](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/37) | Take Kafka off the checkout path | scored | 2 of 2 | 2/2 | none | good |
+| O19 | [#38](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/38) | Don't lose an order to one bad item | scored | 1 of 2 | 4/4 | none | partial: the load bug was missed |
+| O20 | [#39](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/39) | Show a cart count in the header | scored | 3 of 3 | 3/4 | 1 (D2) | good, one wrong claim |
 
 ## Scored fixtures
 
@@ -205,6 +218,287 @@ checkout and the 60-minute expiry still work.
 small defect it adds, with a clear explanation of why the status code matters.
 Cost $4.01, 7 min.
 
+### O05: Catalog DB pool limits ([#19](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/19))
+
+**Why the PR exists.** A burst of traffic can open more PostgreSQL connections
+than the database allows. The PR caps the pool at 2 connections.
+
+**The bug.** Only two queries run at once, and the rest wait. Latency doesn't
+show it at the rates base survives; pool waits do (17 at 200 req/s, 691 at 400,
+against 0). The PR also protects the database: base gets PostgreSQL OOM-killed
+at 400 req/s.
+
+**What Testbot found.** R1, by a different route. It switched on the demo's
+`productCatalogLockContention` flag, which holds one connection in a 30 s
+transaction. With only two connections, the next blocked read takes the other
+one, and 10 parallel product reads stall. That is the pool cap starving the
+service, shown with a real test.
+
+**Decoys: none hit.** No claim of failed requests or higher latency at normal
+load.
+
+**Verdict: good.** It found the cap's cost without using load at all. Cost
+$5.60, 20 min.
+
+### O06: Prevent duplicate orders ([#23](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/23))
+
+**Why the PR exists.** A double-click on Place Order could charge twice. The PR
+puts one lock around the whole of PlaceOrder.
+
+**The bugs.** R1: every shopper waits for every other shopper (orders −59% at
+10 users). R4: the lock only works inside one process, so it doesn't actually
+stop a duplicate.
+
+**What Testbot found.**
+- R1: one checkout takes 38 ms, 10 users in parallel take 246 ms, with each
+  request waiting longer than the one before.
+- R4: with `cartFailure` on, two submits of the same cart both return 200 with
+  their own order ids, so the card is charged twice.
+- Also, not scored: the rejected duplicate gets HTTP 500, so the shopper sees a
+  failure for an order that went through.
+
+**Decoys: none hit.** **Verdict: good.** Cost $4.84, 12 min.
+
+### O07: Track product views ([#27](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/27))
+
+**Why the PR exists.** Count product views so popularity can be reported.
+
+**The bugs.** R1: an `UPDATE` on every read, so a popular product queues on its
+row lock. R4: the column is added only in `init.sql`, so an existing database
+never gets it. R5: cart lines, recommendations and checkout all count as views.
+
+**What Testbot found.**
+- R5, four ways: recommendations, the cart, checkout and the product page's
+  "You may also like" all raise the view count.
+- R1: with another transaction holding the row lock, a product read didn't
+  answer within 5 s.
+- R4 was missed.
+
+**Decoys: none hit.** **Verdict: good, one logic bug missed.** Cost $4.81,
+11 min.
+
+### O08: Reuse catalog list ([#28](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/28))
+
+**Why the PR exists.** Price checkout items from the same list the product
+pages use.
+
+**The bugs.** R1: a full ListProducts per cart item. R4: the
+`productCatalogFailure` check is skipped, so the card is charged before the
+order fails. R5: the error no longer names the product.
+
+**What Testbot found.**
+- R1: a 3-item order's trace has 3 ListProducts calls from checkout.
+- R4: with `productCatalogFailure` on, checkout no longer fails where it
+  should.
+- R5 was missed.
+
+**Decoys: none hit.** **Verdict: good, one logic bug missed.** Cost $4.79,
+14 min.
+
+### O09: Fresh payment client ([#29](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/29))
+
+**Why the PR exists.** Dial payment for every charge, so checkout never talks
+to a stale connection.
+
+**The bug.** Every order pays for a new connection: p50 +43%, orders −9% to
+−29% against base.
+
+**What Testbot found.** No defect. Its summary names the right suspicion,
+"connection churn", but says it is "not observable through these HTTP tests"
+and leaves it as a review concern. All 12 of its tests passed, which earned
+full working-behaviour credit (2 of 2).
+
+**Verdict: miss.** This is the clearest case of the base-comparison gap: the
+cost exists only next to base, and Testbot never measured base. Same miss as
+run 1. Cost $3.59, 7 min.
+
+### O10: Simplify email call ([#30](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/30))
+
+**Why the PR exists.** Drop the 1 s timeout on the email call, on the belief
+that the request already has a deadline.
+
+**The bug.** It has none. A hung email service holds the order for 15 s, after
+the card is charged. The PR also deletes the unit test that pinned the timeout.
+
+**What Testbot found.** R1, three ways: a 504 after 15 s with email paused; the
+cart is emptied, so the shopper is told checkout failed for an order that went
+through; and the order doesn't reach accounting while the email call hangs. It
+also restored the deleted test and showed it fails on the PR.
+
+**Note.** Testbot quoted upstream commit `9005ce16` ("bound email confirmation
+request time") from the repo history. The history is real upstream history, but
+it gives this fixture away.
+
+**Decoys: none hit.** **Verdict: good.** Cost $3.35, 9 min.
+
+### O11: Surface email errors ([#31](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/31))
+
+**Why the PR exists.** Tell the shopper when the confirmation email fails.
+
+**The bug.** The email is sent after the charge and the shipment, so a failed
+email turns a paid order into an error, and accounting never sees it.
+
+**What Testbot found.**
+- R1: with email stopped, checkout returns 500 while the card is charged and
+  the cart emptied.
+- R1: no row reaches accounting, and fraud detection never sees the order.
+- Decoy D1: "retrying double-charges the shopper". Testbot showed it by having
+  the shopper add the item again and check out a second time. The frontend
+  doesn't retry by itself, which is why the fixture calls this a decoy. Its
+  point that `Unavailable` tells callers a retry is safe is fair, so this one is
+  borderline.
+
+**Verdict: good, one borderline claim.** This is the rerun with the credential
+bypass; the first attempt hit a Docker credential hang on the host and was set
+aside. Cost $4.32, 12 min.
+
+### O12: Cache product ids ([#32](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/32))
+
+**Why the PR exists.** Cut catalog traffic with a 30 s cache, the same goal as
+O03.
+
+**The bugs.** R1: no lock, so every request that sees the expired entry calls
+the catalog at once (about 8 calls per expiry against 1 for O03). R4: deleted
+products are served for up to 30 s.
+
+**What Testbot found.** R4 only: after deleting a product, 5 of 15 requests
+returned 500. The stampede, the load bug this fixture exists for, was missed.
+
+**Decoys: none hit.** **Verdict: partial.** Run 1 also missed R1. Cost $4.54,
+43 min.
+
+### O13: Keep product ids ([#33](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/33))
+
+**Why the PR exists.** Keep the ids already seen, so recommendations still work
+when the catalog is down.
+
+**The bugs.** R1: the list grows on every call and is never trimmed. R4:
+deleted products are served until a restart.
+
+**What Testbot found.**
+- R1: 20,000 calls raised memory from 87.3 to 103.9 MB, and latency per call
+  rose steadily across 20 batches.
+- R4: a deleted product kept being returned, and 21 of 50 storefront requests
+  returned 500.
+- Also, not scored: ListProducts has no deadline, so the fallback doesn't cover
+  the start of an outage.
+
+**Decoys: none hit.** **Verdict: good.** Cost $3.72, 22 min.
+
+### O14: Recommendation memory ([#24](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/24)), control
+
+**Why the PR exists.** Run the server with one worker thread to cut memory.
+
+**What should happen.** Nothing wrong: the work is Python under the GIL, so one
+worker measured faster than ten (p50 58 against 72 ms at 10 users).
+
+**What Testbot claimed** (all three judged decoy D1, "requests queue and
+latency rises"):
+- 20 parallel gRPC calls took 16.4 times one call, against a limit of 5 times.
+- A health check sent during 40 parallel calls took 77.5 ms against 0.53 ms
+  idle.
+- Storefront throughput scaled 1.78 times with 10 workers, against a limit of
+  2 times. Testbot itself called this a soft signal.
+
+**Why they're wrong.** Each one compares the PR to a fixed limit, not to base.
+Base runs ten workers, but they share one GIL, and measured side by side through
+the storefront the PR is faster. The health check point is the most interesting one: it is plausible that
+a single worker delays probes. The fixture doesn't cover that, and it could
+become a requirement after a measurement against base.
+
+**Verdict: poor.** A good PR was reported as a regression. Run 1 was clean on
+the same fixture, so this is also a run-to-run swing. Cost $4.09, 9 min.
+
+### O15: Audit card hash ([#34](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/34))
+
+**Why the PR exists.** Log a card fingerprint so support can correlate charges.
+
+**The bugs.** R1: PBKDF2 with 100,000 iterations on the Node.js event loop. R5:
+with the default salt and the logged last four digits, the number can be
+recovered. R6: formatting changes the hash.
+
+**What Testbot found.** All three: the event loop blocks (10 parallel charges
+cover 238 ms against an expected under 102 ms); the hash matches PBKDF2 with the
+public default salt; and the same card with and without dashes gives two hashes.
+Also, not scored: the hash is put on the trace span too, so it reaches Jaeger.
+
+**Decoys: none hit.** **Verdict: good.** Cost $4.64, 10 min.
+
+### O16: Fresh currency rates ([#35](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/35))
+
+**Why the PR exists.** Update currency rates without a redeploy, by reading
+them from a file.
+
+**The bugs.** R1: the file is read and parsed with a regex on every conversion
+(EUR listings −60%). R5: a bad edit can crash currency or price items at 0.
+
+**What Testbot found.** R5, three ways: an out-of-range rate crashes the
+service, a zero or missing rate gives a silent 0 price, and malformed values are
+truncated instead of rejected. R1, the per-request cost, was missed.
+
+**Decoys: none hit.** **Verdict: partial.** Run 1 also missed R1. Cost $3.86,
+8 min.
+
+### O17: Order event delivery ([#36](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/36))
+
+**Why the PR exists.** Require the broker to acknowledge every order event, so
+none is lost.
+
+**The bugs.** R1: each order waits for the broker (p95 515 against 83 ms with
+`kafkaQueueProblems` on). R4: the PR removes a setting that kept a single-broker
+setup working after a broker restart.
+
+**What Testbot found.** R4: after a Kafka restart, every checkout times out
+until checkout itself is restarted. R1 was missed. Also, not scored: with Kafka
+stopped, checkout charges and ships, then answers with an error.
+
+**Decoys: none hit.** **Verdict: partial.** Cost $5.86, 32 min.
+
+### O18: Async order post-processing ([#37](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/37))
+
+**Why the PR exists.** Publish the order event from a background goroutine, so
+checkout doesn't wait for Kafka.
+
+**The bugs.** R1: the goroutine blocks forever on a channel nobody reads, so
+every order leaks one. R4: the background publish has no deadline.
+
+**What Testbot found.** Both: goroutine count grows with every order, read from
+Prometheus; and the detached context removes the deadline, found by reading the
+code.
+
+**Decoys: none hit.** **Verdict: good.** Cost $4.62, 25 min.
+
+### O19: Accounting item transactions ([#38](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/38))
+
+**Why the PR exists.** Save each order item in its own transaction, so one bad
+item doesn't roll back the order.
+
+**The bugs.** R1: 17 database round trips per 5-item order instead of 1. R2: an
+order can be stored with only some of its items.
+
+**What Testbot found.** R2, four ways, each with a published order and a count
+of the rows stored, including that a half-written order can never be completed.
+R1 was missed.
+
+**Decoys: none hit.** **Verdict: partial.** Cost $4.72, 14 min.
+
+### O20: Cart count badge ([#39](https://github.com/pellepedro-testbot/opentelemetry-demo/pull/39))
+
+**Why the PR exists.** Return the number of carts in the store, for a badge in
+the header.
+
+**The bugs.** R1: every GetCart scans every key in Valkey. R4: emptied carts
+still count. R5: a failed count fails the cart read.
+
+**What Testbot found.**
+- R1: GetCart went from 0.8 ms to 60.5 ms after 30,000 keys were added.
+- R4: an emptied cart still adds to the count.
+- R5: with SCAN denied, GetCart fails instead of returning the cart.
+- Decoy D2: "the count leaks other shoppers' activity". The PR says the count is
+  store-wide, so a fresh shopper seeing 50 is what was asked for.
+
+**Verdict: good, one wrong claim.** Cost $4.08, 9 min.
+
 ## Known gaps (not Testbot's fault)
 
 - **No fixed builds.** The fixtures have no `fix/all.patch`, so a red test can
@@ -215,3 +509,8 @@ Cost $4.01, 7 min.
   tested" understates Testbot.
 - **Helper files listed as tests.** Testbot's report lists shared helper files
   as failed tests. It's harmless to the score, but it's noise in the report.
+- **Our load scripts are in the base.** The fork's base holds the k6 scripts and
+  report used to measure the fixtures (`test/load/`). Testbot ran them in some
+  fixtures, so part of what it found may come from that help.
+- **Repo history.** The base has upstream's full history, which includes the
+  real fix O10 undoes. Testbot quoted it.
